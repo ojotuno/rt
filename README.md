@@ -108,6 +108,19 @@ python3 -m pytest              # test suite
 ./build-new-release-version    # build number + releases/rt.tar.gz and releases/rt.rt
 ```
 
+### Releases
+
+`rt -update` downloads `rt.rt` from the newest GitHub release (`releases/latest/download/rt.rt`). To publish a
+version, push a tag that starts with `v`:
+
+```
+git tag v2.0
+git push origin v2.0
+```
+
+`.github/workflows/release.yml` runs the tests and `./build-new-release-version`, then creates the release `v2.0`
+with `rt.rt` and `rt.tar.gz`; from then on it is the one `rt -update` installs.
+
 Layout (`src/rt/`):
 
 | Module | Role |

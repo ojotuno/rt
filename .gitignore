@@ -135,3 +135,6 @@ dmypy.json
 
 # Release artifacts and partial packages
 *.part
+
+# Built by ./build-new-release-version (published by .github/workflows/release.yml)
+/releases/

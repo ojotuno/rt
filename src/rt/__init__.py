@@ -5,4 +5,6 @@ try:
 except ImportError:  # not generated (running from a source checkout without build.sh)
     BUILD = "dev"
 
-UPDATE_URL = "https://github.com/ojotuno/rt/releases/download/lastest/rt.rt"
+# rt -update: the rt.rt of the newest GitHub release (GitHub redirects "latest" to it). A release is published
+# by pushing a tag v* (.github/workflows/release.yml).
+UPDATE_URL = "https://github.com/ojotuno/rt/releases/latest/download/rt.rt"
