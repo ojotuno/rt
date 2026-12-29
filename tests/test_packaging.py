@@ -208,6 +208,31 @@ def test_pack_file_name_from_args(rt, recipe, project):
     assert members("project/dist/v2.rt") == ["README"]
 
 
+def test_pack_rootdir_prefixes_only_this_package(rt, recipe, project):
+    result = rt(recipe("""
+        target_dir dist
+        root_dir project
+        add src/lib in code
+        ignore *.o
+        add README as docs/intro
+        pack app.rt -rootdir "app args[1]/"
+        add README
+        pack plain.rt
+    """), "v2")
+    assert result.code == 0, result.err
+    assert members("dist/app.rt") == ["app v2/code/lib/util.c", "app v2/docs/intro"]
+    assert "-> app v2/docs/intro" in result.out
+    assert members("dist/plain.rt") == ["README"]
+
+
+@pytest.mark.parametrize("rootdir", ["../outside", ""])
+def test_pack_rejects_invalid_rootdir(rt, recipe, project, tmp_path, rootdir):
+    result = rt(recipe("add project/README\npack app.rt -rootdir args[1]\n"), rootdir)
+    assert result.code == 1
+    assert "invalid path inside the package" in result.err
+    assert not (tmp_path / "app.rt").exists()
+
+
 # --- root_dir / target_dir --------------------------------------------------------
 
 def test_root_dir_missing(rt, recipe):

@@ -49,7 +49,10 @@ At runtime the first error stops the recipe.
 | `add PATTERN in DIR` | Put the matches inside DIR in the package. |
 | `add PATH as NAME` | Rename a single file or directory in the package. |
 | `ignore PATTERN [from DIR]` | Exclude files from the next `pack`, wherever the `ignore` appears in the recipe. A name without `/` (`*.o`, `__pycache__`) matches anywhere below DIR. A path (`./build`, `src/*.o`) matches that path and everything under it. DIR defaults to the current directory. |
-| `pack FILENAME` | Write the queued files to `target_dir/FILENAME` and clear the queue (the `add`s and `ignore`s). |
+| `pack FILENAME [-rootdir DIR]` | Write the queued files to `target_dir/FILENAME` and clear the queue (the `add`s and `ignore`s). With `-rootdir DIR`, put all files under DIR inside this package. |
+
+For example, `add README` followed by `pack app.rt -rootdir app-1.0` stores
+`app-1.0/README` in `app.rt`. This leaves the working directory and `target_dir` unchanged.
 
 ### Running things
 

@@ -128,11 +128,12 @@ class PackPlan:
     def ignore(self, pattern: str, base: str) -> None:
         self._ignores.append(IgnoreRule(pattern, base))
 
-    def files(self, exclude: tuple[str, ...] = ()) -> list[tuple[str, str]]:
-        """(source, arcname) pairs that survive the ignore rules."""
+    def files(self, exclude: tuple[str, ...] = (), rootdir: str | None = None) -> list[tuple[str, str]]:
+        """(source, arcname) pairs that survive the ignore rules, optionally under rootdir."""
         excluded = {os.path.abspath(p) for p in exclude}
+        prefix = arcname(rootdir) + "/" if rootdir is not None else ""
         return [
-            (src, arc)
+            (src, prefix + arc)
             for arc, src in self._entries.items()
             if src not in excluded and not any(rule.matches(src) for rule in self._ignores)
         ]

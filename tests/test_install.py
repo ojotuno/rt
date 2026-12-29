@@ -80,9 +80,10 @@ def test_corrupt_package(rt, tmp_path):
     assert result.code == 1
 
 
-def test_pack_then_install_roundtrip(rt, recipe, tree, tmp_path):
+@pytest.mark.parametrize("pack", ["pack app.rt", "pack app.rt -rootdir app-1.0"])
+def test_pack_then_install_roundtrip(rt, recipe, tree, pack):
     tree({"bin/tool.sh": "#!/bin/sh\necho tool", "install": "> sh bin/tool.sh"}, base="app")
-    assert rt(recipe("root_dir app\nadd bin\nadd install\ntarget_dir ..\npack app.rt\n")).code == 0
+    assert rt(recipe(f"root_dir app\nadd bin\nadd install\ntarget_dir ..\n{pack}\n")).code == 0
     result = rt("app.rt", "installed")
     assert result.code == 0
     assert result.lines == ["tool"]

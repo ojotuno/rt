@@ -72,14 +72,21 @@ def ignore(ctx, stmt):
     ctx.plan.ignore(pattern, base)
 
 
-@command("pack", usage="pack FILENAME", nargs=1,
-         summary="Write the queued files to target_dir/FILENAME (.tar.gz) and clear the queue.")
+def _validate_pack(stmt) -> None:
+    if len(stmt.args) == 3 and stmt.args[1].value != "-rootdir":
+        raise RecipeSyntaxError("usage: pack FILENAME [-rootdir DIR]")
+
+
+@command("pack", usage="pack FILENAME [-rootdir DIR]", nargs=(1, 3), validate=_validate_pack,
+         summary="Write the queued files to target_dir/FILENAME (.tar.gz) and clear the queue. "
+                 "-rootdir puts all files under DIR inside the package.")
 def pack(ctx, stmt):
     if ctx.target_dir is None:
         log.warn(f"target_dir not set, using {ctx.origin_dir}")
         ctx.target_dir = ctx.origin_dir
     path = os.path.join(ctx.target_dir, ctx.expand(stmt.args[0]))
-    files = ctx.plan.files(exclude=(path,))
+    rootdir = ctx.expand(stmt.args[2]) if len(stmt.args) == 3 else None
+    files = ctx.plan.files(exclude=(path,), rootdir=rootdir)
     if not files:
         log.warn(f"package {path} is empty")
 

@@ -40,7 +40,7 @@ def test_all_syntax_errors_are_reported_with_lines():
     errs = errors("print ok\nfoo bar\npack\nif a ~ b\nend\nend\nexit now\n")
     assert errs == [
         "r:2: unknown keyword: foo",
-        "r:3: usage: pack FILENAME",
+        "r:3: usage: pack FILENAME [-rootdir DIR]",
         "r:4: usage: if VALUE OPERATOR VALUE  (operators: == != < > <= >=)",
         "r:5: end without a matching if",
         "r:6: end without a matching if",
@@ -64,6 +64,8 @@ def test_unterminated_quote_has_line():
     ("add a b", "usage: add PATTERN [as NAME | in DIR]"),
     ("add a to b", "usage: add PATTERN [as NAME | in DIR]"),
     ("ignore a in b", "usage: ignore PATTERN [from DIR]"),
+    ("pack app.rt -rootdir", "usage: pack FILENAME [-rootdir DIR]"),
+    ("pack app.rt -other dir", "usage: pack FILENAME [-rootdir DIR]"),
     ("root_dir", "usage: root_dir PATH"),
     ("root_dir a/*", "root_dir cannot contain wildcards"),
     ("target_dir a b", "usage: target_dir PATH"),
